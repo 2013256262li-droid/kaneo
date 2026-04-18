@@ -1,13 +1,10 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { addWeeks, endOfWeek, isWithinInterval, startOfWeek } from "date-fns";
-import { useCallback, useMemo, useSyncExternalStore } from "react";
+import { useCallback, useMemo } from "react";
 import type { ProjectWithTasks } from "@/types/project";
 import type Task from "@/types/task";
 import { DUE_DATE_FILTER_VALUES } from "./use-task-filters";
-import {
-  useBoardViewStore,
-  useBoardViewForProject,
-} from "@/store/board-view";
+import { useBoardViewForProject } from "@/store/board-view";
 import type { BoardFilters } from "./use-task-filters";
 import type { SortConfig } from "@/lib/sort-tasks";
 import { sortTasks } from "@/lib/sort-tasks";
@@ -39,12 +36,6 @@ export function useBoardView(
   projectId?: string,
 ): UseBoardViewResult {
   const queryClient = useQueryClient();
-
-  const storeState = useSyncExternalStore(
-    useBoardViewStore.subscribe,
-    () => useBoardViewStore.getState(),
-  );
-
   const boardView = useBoardViewForProject(projectId);
 
   const getTaskLabels = useCallback(
@@ -192,20 +183,12 @@ export function useBoardView(
     };
   }, [filteredProject, boardView.sort]);
 
-  const hasActiveSearch = boardView.searchQuery.trim().length > 0;
-
-  const clearSearch = useCallback(() => {
-    if (projectId) {
-      useBoardViewStore.getState().setSearchQuery(projectId, "");
-    }
-  }, [projectId]);
-
   return {
     filters: boardView.filters,
     searchQuery: boardView.searchQuery,
     sort: boardView.sort,
     hasActiveFilters: boardView.hasActiveFilters,
-    hasActiveSearch,
+    hasActiveSearch: boardView.hasActiveSearch,
     filteredProject,
     sortedProject,
     updateFilter: boardView.updateFilter,
@@ -213,7 +196,7 @@ export function useBoardView(
     setSearchQuery: boardView.setSearchQuery,
     setSort: boardView.setSort,
     clearFilters: boardView.clearFilters,
-    clearSearch,
+    clearSearch: boardView.clearSearch,
     resetAll: boardView.resetAll,
   };
 }

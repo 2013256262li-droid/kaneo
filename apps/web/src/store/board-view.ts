@@ -22,10 +22,10 @@ const DEFAULT_SORT: SortConfig = {
   direction: "asc",
 };
 
-const DEFAULT_STATE: BoardViewState = {
-  filters: DEFAULT_FILTERS,
+export const DEFAULT_BOARD_VIEW_STATE: BoardViewState = {
+  filters: { ...DEFAULT_FILTERS },
   searchQuery: "",
-  sort: DEFAULT_SORT,
+  sort: { ...DEFAULT_SORT },
 };
 
 type ProjectBoardState = Record<string, BoardViewState>;
@@ -46,13 +46,19 @@ type BoardViewStore = {
   resetAll: (projectId: string) => void;
 };
 
+function hasActiveFiltersForState(state: BoardViewState): boolean {
+  return Object.values(state.filters).some(
+    (filter) => Array.isArray(filter) ? filter.length > 0 : filter !== null,
+  );
+}
+
 export const useBoardViewStore = create<BoardViewStore>()(
   persist(
     (set, get) => ({
       projectStates: {},
 
       getStateForProject: (projectId: string) => {
-        return get().projectStates[projectId] ?? { ...DEFAULT_STATE };
+        return get().projectStates[projectId] ?? { ...DEFAULT_BOARD_VIEW_STATE };
       },
 
       setFilters: (projectId: string, filters: BoardFilters) => {
@@ -167,41 +173,76 @@ export const useBoardViewStore = create<BoardViewStore>()(
 );
 
 export function useBoardViewForProject(projectId: string | undefined) {
-  const store = useBoardViewStore();
-
-  if (!projectId) {
-    return {
-      ...DEFAULT_STATE,
-      hasActiveFilters: false,
-      setFilters: () => {},
-      setSearchQuery: () => {},
-      setSort: () => {},
-      updateFilter: () => {},
-      updateLabelFilter: () => {},
-      clearFilters: () => {},
-      resetAll: () => {},
-    };
-  }
-
-  const state = store.getStateForProject(projectId);
-  const hasActiveFilters = Object.values(state.filters).some(
-    (filter) => Array.isArray(filter) ? filter.length > 0 : filter !== null,
+  const projectState = useBoardViewStore((state) =>
+    projectId ? state.projectStates[projectId] : undefined,
   );
 
+  const boardViewState = projectState ?? { ...DEFAULT_BOARD_VIEW_STATE };
+  const hasActiveFilters = hasActiveFiltersForState(boardViewState);
+  const hasActiveSearch = boardViewState.searchQuery.trim().length > 0;
+
+  const setFilters = (filters: BoardFilters) => {
+    if (projectId) {
+      useBoardViewStore.getState().setFilters(projectId, filters);
+    }
+  };
+
+  const setSearchQuery = (searchQuery: string) => {
+    if (projectId) {
+      useBoardViewStore.getState().setSearchQuery(projectId, searchQuery);
+    }
+  };
+
+  const setSort = (sort: SortConfig) => {
+    if (projectId) {
+      useBoardViewStore.getState().setSort(projectId, sort);
+    }
+  };
+
+  const updateFilter = (
+    key: keyof BoardFilters,
+    value: BoardFilters[keyof BoardFilters],
+  ) => {
+    if (projectId) {
+      useBoardViewStore.getState().updateFilter(projectId, key, value);
+    }
+  };
+
+  const updateLabelFilter = (labelId: string) => {
+    if (projectId) {
+      useBoardViewStore.getState().updateLabelFilter(projectId, labelId);
+    }
+  };
+
+  const clearFilters = () => {
+    if (projectId) {
+      useBoardViewStore.getState().clearFilters(projectId);
+    }
+  };
+
+  const clearSearch = () => {
+    if (projectId) {
+      useBoardViewStore.getState().setSearchQuery(projectId, "");
+    }
+  };
+
+  const resetAll = () => {
+    if (projectId) {
+      useBoardViewStore.getState().resetAll(projectId);
+    }
+  };
+
   return {
-    ...state,
+    ...boardViewState,
     hasActiveFilters,
-    setFilters: (filters: BoardFilters) => store.setFilters(projectId, filters),
-    setSearchQuery: (searchQuery: string) =>
-      store.setSearchQuery(projectId, searchQuery),
-    setSort: (sort: SortConfig) => store.setSort(projectId, sort),
-    updateFilter: (
-      key: keyof BoardFilters,
-      value: BoardFilters[keyof BoardFilters],
-    ) => store.updateFilter(projectId, key, value),
-    updateLabelFilter: (labelId: string) =>
-      store.updateLabelFilter(projectId, labelId),
-    clearFilters: () => store.clearFilters(projectId),
-    resetAll: () => store.resetAll(projectId),
+    hasActiveSearch,
+    setFilters,
+    setSearchQuery,
+    setSort,
+    updateFilter,
+    updateLabelFilter,
+    clearFilters,
+    clearSearch,
+    resetAll,
   };
 }
