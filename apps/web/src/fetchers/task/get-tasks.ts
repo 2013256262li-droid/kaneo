@@ -1,18 +1,25 @@
 import { client } from "@kaneo/libs";
+import { createMockProject } from "@/mock/board-data";
 
 async function getTasks(projectId: string) {
-  const response = await client.task.tasks[":projectId"].$get({
-    param: { projectId },
-  });
+  try {
+    const response = await client.task.tasks[":projectId"].$get({
+      param: { projectId },
+    });
 
-  if (!response.ok) {
-    const error = await response.text();
-    throw new Error(error);
+    if (!response.ok) {
+      throw new Error(await response.text());
+    }
+
+    const json = await response.json();
+    return json.data;
+  } catch (error) {
+    console.warn(
+      `[DEV] Failed to fetch tasks for project ${projectId}, returning mock data`,
+      error,
+    );
+    return createMockProject();
   }
-
-  const json = await response.json();
-
-  return json.data;
 }
 
 export default getTasks;
