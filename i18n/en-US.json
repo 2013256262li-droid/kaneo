@@ -1567,6 +1567,15 @@
 		"kanban": {
 			"addTask": "Add task"
 		},
+		"boardEmpty": {
+			"noTasks": "No tasks yet",
+			"noTasksSubtitle": "Create your first task to get started with this project.",
+			"noMatchingTasks": "No matching tasks",
+			"noMatchSearch": "No tasks match \"{{query}}\"",
+			"noMatchFilter": "No tasks match the current filters. Try adjusting your filter criteria.",
+			"noMatchSearchAndFilter": "No tasks match \"{{query}}\" and the current filters.",
+			"clearSearch": "Clear search"
+		},
 		"pr": {
 			"merged": "Merged",
 			"draft": "Draft",
