@@ -21,8 +21,9 @@ import {
 import { useNavigate } from "@tanstack/react-router";
 import { produce } from "immer";
 import { Archive, ChevronRight, Flag, Plus } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { BoardEmptyState } from "@/components/board/board-empty-state";
 import { priorityColorsTaskCard } from "@/constants/priority-colors";
 import { useUpdateTask } from "@/hooks/mutations/task/use-update-task";
 import { useRegisterShortcuts } from "@/hooks/use-keyboard-shortcuts";
@@ -40,9 +41,22 @@ import TaskRow from "./task-row";
 type ListViewProps = {
   project: ProjectWithTasks;
   disableDragDrop?: boolean;
+  hasActiveFilters?: boolean;
+  hasActiveSearch?: boolean;
+  searchQuery?: string;
+  onClearFilters?: () => void;
+  onClearSearch?: () => void;
 };
 
-function ListView({ project, disableDragDrop = false }: ListViewProps) {
+function ListView({
+  project,
+  disableDragDrop = false,
+  hasActiveFilters = false,
+  hasActiveSearch = false,
+  searchQuery = "",
+  onClearFilters,
+  onClearSearch,
+}: ListViewProps) {
   const { t } = useTranslation();
   const { setProject } = useProjectStore();
   const {
@@ -73,6 +87,17 @@ function ListView({ project, disableDragDrop = false }: ListViewProps) {
   const [columnToArchive, setColumnToArchive] = useState<
     ProjectWithTasks["columns"][number] | null
   >(null);
+
+  const totalTaskCount = useMemo(() => {
+    return (
+      project.columns?.reduce(
+        (acc, col) => acc + (col.tasks?.length ?? 0),
+        0,
+      ) ?? 0
+    );
+  }, [project.columns]);
+
+  const isEmpty = totalTaskCount === 0;
 
   useEffect(() => {
     if (project?.columns) {
@@ -374,6 +399,20 @@ function ListView({ project, disableDragDrop = false }: ListViewProps) {
 
   if (!project?.columns) {
     return null;
+  }
+
+  if (isEmpty) {
+    return (
+      <div className="w-full h-full flex items-center justify-center bg-muted/20">
+        <BoardEmptyState
+          hasActiveFilters={hasActiveFilters}
+          hasActiveSearch={hasActiveSearch}
+          searchQuery={searchQuery}
+          onClearFilters={onClearFilters}
+          onClearSearch={onClearSearch}
+        />
+      </div>
+    );
   }
 
   const activeTask = activeId

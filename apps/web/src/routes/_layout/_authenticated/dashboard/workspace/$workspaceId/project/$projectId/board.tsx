@@ -1,6 +1,6 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { Search } from "lucide-react";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { Search, X } from "lucide-react";
+import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import BoardToolbar from "@/components/board/board-toolbar";
 import ProjectLayout from "@/components/common/project-layout";
@@ -9,15 +9,14 @@ import ListView from "@/components/list-view";
 import PageTitle from "@/components/page-title";
 import CreateTaskModal from "@/components/shared/modals/create-task-modal";
 import TaskDetailsSheet from "@/components/task/task-details-sheet";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { shortcuts } from "@/constants/shortcuts";
 import useGetLabelsByWorkspace from "@/hooks/queries/label/use-get-labels-by-workspace";
 import { useGetTasks } from "@/hooks/queries/task/use-get-tasks";
 import { useGetActiveWorkspaceUsers } from "@/hooks/queries/workspace-users/use-get-active-workspace-users";
+import { useBoardView } from "@/hooks/use-board-view";
 import { useRegisterShortcuts } from "@/hooks/use-keyboard-shortcuts";
-import { useTaskFiltersWithLabelsSupport } from "@/hooks/use-task-filters-with-labels-support";
-import type { SortConfig } from "@/lib/sort-tasks";
-import { sortTasks } from "@/lib/sort-tasks";
 import useProjectStore from "@/store/project";
 import { useUserPreferencesStore } from "@/store/user-preferences";
 
@@ -83,18 +82,28 @@ function RouteComponent() {
   const { project, setProject } = useProjectStore();
   const { viewMode, setViewMode } = useUserPreferencesStore();
   const [isTaskModalOpen, setIsTaskModalOpen] = useState(false);
-  const [boardSearchQuery, setBoardSearchQuery] = useState("");
   const [isBoardSearchMounted, setIsBoardSearchMounted] = useState(false);
   const [isBoardSearchVisible, setIsBoardSearchVisible] = useState(false);
   const [boardSearchInput, setBoardSearchInput] =
     useState<HTMLInputElement | null>(null);
-  const [sort, setSort] = useState<SortConfig>({
-    field: "position",
-    direction: "asc",
-  });
 
   const { data: users } = useGetActiveWorkspaceUsers(workspaceId);
   const { data: workspaceLabels = [] } = useGetLabelsByWorkspace(workspaceId);
+
+  const {
+    filters,
+    searchQuery,
+    sort,
+    hasActiveFilters,
+    hasActiveSearch,
+    sortedProject,
+    updateFilter,
+    updateLabelFilter,
+    setSearchQuery,
+    setSort,
+    clearFilters,
+    clearSearch,
+  } = useBoardView(project, projectId);
 
   const handleCloseTaskSheet = useCallback(() => {
     navigate({
@@ -159,29 +168,9 @@ function RouteComponent() {
     window.requestAnimationFrame(() => boardSearchInput?.focus());
   }, [isBoardSearchMounted, boardSearchInput]);
 
-  const {
-    filters,
-    updateFilter,
-    updateLabelFilter,
-    filteredProject,
-    hasActiveFilters,
-    clearFilters,
-  } = useTaskFiltersWithLabelsSupport(project, projectId, boardSearchQuery);
-
-  const sortedProject = useMemo(() => {
-    if (!filteredProject || sort.field === "position") return filteredProject;
-    return {
-      ...filteredProject,
-      columns: filteredProject.columns.map((column) => ({
-        ...column,
-        tasks: sortTasks(column.tasks, sort),
-      })),
-    };
-  }, [filteredProject, sort]);
-
   const boardHeaderSearch = isBoardSearchMounted ? (
     <div
-      className={`relative w-[240px] origin-top transition-all duration-180 ease-out ${
+      className={`relative w-[280px] origin-top transition-all duration-180 ease-out ${
         isBoardSearchVisible
           ? "translate-y-0 scale-y-100 opacity-100"
           : "pointer-events-none -translate-y-1 scale-y-95 opacity-0"
@@ -190,21 +179,34 @@ function RouteComponent() {
       <Search className="-translate-y-1/2 pointer-events-none absolute top-1/2 left-2.5 h-3.5 w-3.5 text-muted-foreground" />
       <Input
         ref={setBoardSearchInput}
-        value={boardSearchQuery}
-        onChange={(event) => setBoardSearchQuery(event.target.value)}
+        value={searchQuery}
+        onChange={(event) => setSearchQuery(event.target.value)}
         onKeyDown={(event) => {
-          if (event.key === "Escape" && !boardSearchQuery.trim()) {
+          if (event.key === "Escape" && !searchQuery.trim()) {
             closeBoardSearch();
           }
         }}
         onBlur={() => {
-          if (!boardSearchQuery.trim()) {
+          if (!searchQuery.trim()) {
             closeBoardSearch();
           }
         }}
         placeholder={t("tasks:boardSearchPlaceholder")}
-        className="h-7.5 [&_[data-slot=input]]:h-7 [&_[data-slot=input]]:leading-7 [&_[data-slot=input]]:pl-8 [&_[data-slot=input]]:text-xs [&_[data-slot=input]]:placeholder:text-xs [&_[data-slot=input]]:placeholder:leading-7"
+        className="h-7.5 [&_[data-slot=input]]:h-7 [&_[data-slot=input]]:leading-7 [&_[data-slot=input]]:pl-8 [&_[data-slot=input]]:pr-8 [&_[data-slot=input]]:text-xs [&_[data-slot=input]]:placeholder:text-xs [&_[data-slot=input]]:placeholder:leading-7"
       />
+      {hasActiveSearch && (
+        <Button
+          variant="ghost"
+          size="icon"
+          className="absolute right-0 top-1/2 -translate-y-1/2 h-7 w-7 hover:bg-transparent"
+          onClick={() => {
+            setSearchQuery("");
+            boardSearchInput?.focus();
+          }}
+        >
+          <X className="h-3.5 w-3.5 text-muted-foreground hover:text-foreground" />
+        </Button>
+      )}
     </div>
   ) : null;
 
@@ -241,11 +243,21 @@ function RouteComponent() {
               <KanbanBoard
                 project={sortedProject}
                 disableDragDrop={sort.field !== "position"}
+                hasActiveFilters={hasActiveFilters}
+                hasActiveSearch={hasActiveSearch}
+                searchQuery={searchQuery}
+                onClearFilters={clearFilters}
+                onClearSearch={clearSearch}
               />
             ) : (
               <ListView
                 project={sortedProject}
                 disableDragDrop={sort.field !== "position"}
+                hasActiveFilters={hasActiveFilters}
+                hasActiveSearch={hasActiveSearch}
+                searchQuery={searchQuery}
+                onClearFilters={clearFilters}
+                onClearSearch={clearSearch}
               />
             )
           ) : (

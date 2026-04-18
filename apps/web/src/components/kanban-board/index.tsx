@@ -16,7 +16,8 @@ import {
 import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { produce } from "immer";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { BoardEmptyState } from "@/components/board/board-empty-state";
 import { useUpdateTask } from "@/hooks/mutations/task/use-update-task";
 import { useRegisterShortcuts } from "@/hooks/use-keyboard-shortcuts";
 import useBulkSelectionStore from "@/store/bulk-selection";
@@ -29,9 +30,22 @@ import TaskCard from "./task-card";
 type KanbanBoardProps = {
   project: ProjectWithTasks;
   disableDragDrop?: boolean;
+  hasActiveFilters?: boolean;
+  hasActiveSearch?: boolean;
+  searchQuery?: string;
+  onClearFilters?: () => void;
+  onClearSearch?: () => void;
 };
 
-function KanbanBoard({ project, disableDragDrop = false }: KanbanBoardProps) {
+function KanbanBoard({
+  project,
+  disableDragDrop = false,
+  hasActiveFilters = false,
+  hasActiveSearch = false,
+  searchQuery = "",
+  onClearFilters,
+  onClearSearch,
+}: KanbanBoardProps) {
   const queryClient = useQueryClient();
   const { setProject } = useProjectStore();
   const {
@@ -44,6 +58,17 @@ function KanbanBoard({ project, disableDragDrop = false }: KanbanBoardProps) {
   const [activeId, setActiveId] = useState<UniqueIdentifier | null>(null);
   const { mutate: updateTask } = useUpdateTask();
   const navigate = useNavigate();
+
+  const totalTaskCount = useMemo(() => {
+    return (
+      project.columns?.reduce(
+        (acc, col) => acc + (col.tasks?.length ?? 0),
+        0,
+      ) ?? 0
+    );
+  }, [project.columns]);
+
+  const isEmpty = totalTaskCount === 0;
 
   useEffect(() => {
     if (project?.columns) {
@@ -228,6 +253,20 @@ function KanbanBoard({ project, disableDragDrop = false }: KanbanBoardProps) {
             ))}
           </div>
         </div>
+      </div>
+    );
+  }
+
+  if (isEmpty) {
+    return (
+      <div className="w-full h-full flex items-center justify-center bg-linear-to-b from-muted/20 to-background">
+        <BoardEmptyState
+          hasActiveFilters={hasActiveFilters}
+          hasActiveSearch={hasActiveSearch}
+          searchQuery={searchQuery}
+          onClearFilters={onClearFilters}
+          onClearSearch={onClearSearch}
+        />
       </div>
     );
   }
