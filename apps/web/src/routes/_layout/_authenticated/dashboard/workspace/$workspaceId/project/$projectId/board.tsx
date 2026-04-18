@@ -105,6 +105,13 @@ function RouteComponent() {
     clearSearch,
   } = useBoardView(project, projectId);
 
+  useEffect(() => {
+    if (hasActiveSearch && !isBoardSearchMounted) {
+      setIsBoardSearchMounted(true);
+      window.requestAnimationFrame(() => setIsBoardSearchVisible(true));
+    }
+  }, [hasActiveSearch, isBoardSearchMounted]);
+
   const handleCloseTaskSheet = useCallback(() => {
     navigate({
       to: ".",
