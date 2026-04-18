@@ -17,6 +17,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as DeviceIndexRouteImport } from './routes/device/index'
 import { Route as PublicProjectProjectIdRouteImport } from './routes/public-project.$projectId'
 import { Route as DeviceApproveRouteImport } from './routes/device/approve'
+import { Route as DemoBoardRouteImport } from './routes/demo.board'
 import { Route as AuthVerifyOtpRouteImport } from './routes/auth/verify-otp'
 import { Route as AuthSignUpRouteImport } from './routes/auth/sign-up'
 import { Route as AuthSignInRouteImport } from './routes/auth/sign-in'
@@ -91,6 +92,11 @@ const DeviceApproveRoute = DeviceApproveRouteImport.update({
   id: '/approve',
   path: '/approve',
   getParentRoute: () => DeviceRoute,
+} as any)
+const DemoBoardRoute = DemoBoardRouteImport.update({
+  id: '/demo/board',
+  path: '/demo/board',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const AuthVerifyOtpRoute = AuthVerifyOtpRouteImport.update({
   id: '/verify-otp',
@@ -329,6 +335,7 @@ export interface FileRoutesByFullPath {
   '/auth/sign-in': typeof AuthSignInRoute
   '/auth/sign-up': typeof AuthSignUpRoute
   '/auth/verify-otp': typeof AuthVerifyOtpRoute
+  '/demo/board': typeof DemoBoardRoute
   '/device/approve': typeof DeviceApproveRoute
   '/public-project/$projectId': typeof PublicProjectProjectIdRoute
   '/device/': typeof DeviceIndexRoute
@@ -371,6 +378,7 @@ export interface FileRoutesByTo {
   '/auth/sign-in': typeof AuthSignInRoute
   '/auth/sign-up': typeof AuthSignUpRoute
   '/auth/verify-otp': typeof AuthVerifyOtpRoute
+  '/demo/board': typeof DemoBoardRoute
   '/device/approve': typeof DeviceApproveRoute
   '/public-project/$projectId': typeof PublicProjectProjectIdRoute
   '/device': typeof DeviceIndexRoute
@@ -415,6 +423,7 @@ export interface FileRoutesById {
   '/auth/sign-in': typeof AuthSignInRoute
   '/auth/sign-up': typeof AuthSignUpRoute
   '/auth/verify-otp': typeof AuthVerifyOtpRoute
+  '/demo/board': typeof DemoBoardRoute
   '/device/approve': typeof DeviceApproveRoute
   '/public-project/$projectId': typeof PublicProjectProjectIdRoute
   '/device/': typeof DeviceIndexRoute
@@ -460,6 +469,7 @@ export interface FileRouteTypes {
     | '/auth/sign-in'
     | '/auth/sign-up'
     | '/auth/verify-otp'
+    | '/demo/board'
     | '/device/approve'
     | '/public-project/$projectId'
     | '/device/'
@@ -502,6 +512,7 @@ export interface FileRouteTypes {
     | '/auth/sign-in'
     | '/auth/sign-up'
     | '/auth/verify-otp'
+    | '/demo/board'
     | '/device/approve'
     | '/public-project/$projectId'
     | '/device'
@@ -545,6 +556,7 @@ export interface FileRouteTypes {
     | '/auth/sign-in'
     | '/auth/sign-up'
     | '/auth/verify-otp'
+    | '/demo/board'
     | '/device/approve'
     | '/public-project/$projectId'
     | '/device/'
@@ -586,6 +598,7 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRouteWithChildren
   DeviceRoute: typeof DeviceRouteWithChildren
   TestErrorRoute: typeof TestErrorRoute
+  DemoBoardRoute: typeof DemoBoardRoute
   PublicProjectProjectIdRoute: typeof PublicProjectProjectIdRoute
   InvitationAcceptInviteIdRoute: typeof InvitationAcceptInviteIdRoute
 }
@@ -647,6 +660,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/device/approve'
       preLoaderRoute: typeof DeviceApproveRouteImport
       parentRoute: typeof DeviceRoute
+    }
+    '/demo/board': {
+      id: '/demo/board'
+      path: '/demo/board'
+      fullPath: '/demo/board'
+      preLoaderRoute: typeof DemoBoardRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/auth/verify-otp': {
       id: '/auth/verify-otp'
@@ -1107,6 +1127,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRouteWithChildren,
   DeviceRoute: DeviceRouteWithChildren,
   TestErrorRoute: TestErrorRoute,
+  DemoBoardRoute: DemoBoardRoute,
   PublicProjectProjectIdRoute: PublicProjectProjectIdRoute,
   InvitationAcceptInviteIdRoute: InvitationAcceptInviteIdRoute,
 }
