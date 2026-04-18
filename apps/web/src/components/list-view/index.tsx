@@ -44,8 +44,7 @@ type ListViewProps = {
   hasActiveFilters?: boolean;
   hasActiveSearch?: boolean;
   searchQuery?: string;
-  onClearFilters?: () => void;
-  onClearSearch?: () => void;
+  onClearAll?: () => void;
 };
 
 function ListView({
@@ -54,8 +53,7 @@ function ListView({
   hasActiveFilters = false,
   hasActiveSearch = false,
   searchQuery = "",
-  onClearFilters,
-  onClearSearch,
+  onClearAll,
 }: ListViewProps) {
   const { t } = useTranslation();
   const { setProject } = useProjectStore();
@@ -408,8 +406,7 @@ function ListView({
           hasActiveFilters={hasActiveFilters}
           hasActiveSearch={hasActiveSearch}
           searchQuery={searchQuery}
-          onClearFilters={onClearFilters}
-          onClearSearch={onClearSearch}
+          onClearAll={onClearAll}
         />
       </div>
     );

@@ -112,6 +112,15 @@ function RouteComponent() {
     }
   }, [hasActiveSearch, isBoardSearchMounted]);
 
+  const handleClearAll = useCallback(() => {
+    clearFilters();
+    clearSearch();
+    if (isBoardSearchMounted) {
+      setIsBoardSearchVisible(false);
+      window.setTimeout(() => setIsBoardSearchMounted(false), 180);
+    }
+  }, [clearFilters, clearSearch, isBoardSearchMounted]);
+
   const handleCloseTaskSheet = useCallback(() => {
     navigate({
       to: ".",
@@ -253,8 +262,7 @@ function RouteComponent() {
                 hasActiveFilters={hasActiveFilters}
                 hasActiveSearch={hasActiveSearch}
                 searchQuery={searchQuery}
-                onClearFilters={clearFilters}
-                onClearSearch={clearSearch}
+                onClearAll={handleClearAll}
               />
             ) : (
               <ListView
@@ -263,8 +271,7 @@ function RouteComponent() {
                 hasActiveFilters={hasActiveFilters}
                 hasActiveSearch={hasActiveSearch}
                 searchQuery={searchQuery}
-                onClearFilters={clearFilters}
-                onClearSearch={clearSearch}
+                onClearAll={handleClearAll}
               />
             )
           ) : (

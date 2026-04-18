@@ -14,25 +14,18 @@ type BoardEmptyStateProps = {
   hasActiveFilters: boolean;
   hasActiveSearch: boolean;
   searchQuery?: string;
-  onClearFilters?: () => void;
-  onClearSearch?: () => void;
+  onClearAll?: () => void;
 };
 
 export function BoardEmptyState({
   hasActiveFilters,
   hasActiveSearch,
   searchQuery = "",
-  onClearFilters,
-  onClearSearch,
+  onClearAll,
 }: BoardEmptyStateProps) {
   const { t } = useTranslation();
 
   const hasAnyFilter = hasActiveFilters || hasActiveSearch;
-
-  const handleClearAll = () => {
-    onClearFilters?.();
-    onClearSearch?.();
-  };
 
   if (hasAnyFilter) {
     return (
@@ -52,11 +45,13 @@ export function BoardEmptyState({
                 : t("tasks:boardEmpty.noMatchFilter")}
           </EmptyDescription>
         </EmptyHeader>
-        <EmptyContent>
-          <Button variant="secondary" size="sm" onClick={handleClearAll}>
-            {t("common:actions.clearAllFilters")}
-          </Button>
-        </EmptyContent>
+        {onClearAll && (
+          <EmptyContent>
+            <Button variant="secondary" size="sm" onClick={onClearAll}>
+              {t("common:actions.clearAllFilters")}
+            </Button>
+          </EmptyContent>
+        )}
       </Empty>
     );
   }

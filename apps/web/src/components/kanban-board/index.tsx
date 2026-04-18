@@ -33,8 +33,7 @@ type KanbanBoardProps = {
   hasActiveFilters?: boolean;
   hasActiveSearch?: boolean;
   searchQuery?: string;
-  onClearFilters?: () => void;
-  onClearSearch?: () => void;
+  onClearAll?: () => void;
 };
 
 function KanbanBoard({
@@ -43,8 +42,7 @@ function KanbanBoard({
   hasActiveFilters = false,
   hasActiveSearch = false,
   searchQuery = "",
-  onClearFilters,
-  onClearSearch,
+  onClearAll,
 }: KanbanBoardProps) {
   const queryClient = useQueryClient();
   const { setProject } = useProjectStore();
@@ -264,8 +262,7 @@ function KanbanBoard({
           hasActiveFilters={hasActiveFilters}
           hasActiveSearch={hasActiveSearch}
           searchQuery={searchQuery}
-          onClearFilters={onClearFilters}
-          onClearSearch={onClearSearch}
+          onClearAll={onClearAll}
         />
       </div>
     );
